@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-__version__ = "0.3.2.1"
+__version__ = "0.3.2.2"
 __description__ = f"""
 modify windows pe with dll injected for hooking
 only support for x86 and x64 architecture, no arm support now
@@ -9,8 +9,8 @@ only support for x86 and x64 architecture, no arm support now
 import sys
 import os
 import argparse
-import lief
-from keystone import Ks, KS_ARCH_X86, KS_MODE_32, KS_MODE_64
+import lief # v0.16.7
+from keystone import Ks, KS_ARCH_X86, KS_MODE_32, KS_MODE_64 # 0.9.2
 
 def injectdll_iat(exepath, dllpath, outpath="out.exe"): 
     """
@@ -457,14 +457,14 @@ def injectdll_mem(exepath, dllpath, outpath="out.exe", aslr=False):
     # inject shellocde and memory module as a section
     sectcode = shellcode + padding+ dllpe_content
     section_memdll = lief.PE.Section(sectcode, ".module", 
-        lief.PE.SECTION_CHARACTERISTICS.MEM_EXECUTE 
-        | lief.PE.SECTION_CHARACTERISTICS.MEM_READ
-        | lief.PE.SECTION_CHARACTERISTICS.MEM_WRITE)
+        lief.PE.Section.CHARACTERISTICS.MEM_EXECUTE
+        | lief.PE.Section.CHARACTERISTICS.MEM_READ
+        | lief.PE.Section.CHARACTERISTICS.MEM_WRITE)
     section_memdll = exepe.add_section(section_memdll, 
         lief.PE.SECTION_TYPES.TEXT)
     exepe_oph.addressof_entrypoint = section_memdll.virtual_address
     if not aslr:
-        exepe_oph.remove(lief.PE.DLL_CHARACTERISTICS.DYNAMIC_BASE)
+        exepe_oph.remove(lief.PE.OptionalHeader.DLL_CHARACTERISTICS.DYNAMIC_BASE)
     builder = lief.PE.Builder(exepe)
     builder.build()
     builder.write(outpath)
@@ -504,4 +504,5 @@ v0.3, add codecave2 method using PEB to get LoadLibraryA
 v0.3.1, support aslr for codecave2 method
 v0.3.2, add mem module
 v0.3.2.1, fix the name with lief change
+v0.3.2.2, fix inject_mem compatibale with lief 0.16.7
 """
