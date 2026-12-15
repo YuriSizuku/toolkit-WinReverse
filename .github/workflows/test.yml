@@ -8,7 +8,7 @@ permissions:
   
 jobs:
   test_windll_winhook:
-    runs-on: windows-2025
+    runs-on: windows-2022
     steps:
     - name: pull and init
       uses: actions/checkout@v3
@@ -39,7 +39,7 @@ jobs:
       run: .\project\windll_winhook\test_msvc.bat
 
   test_windll_winpe:
-    runs-on: windows-2025
+    runs-on: windows-2022
     steps:
     - name: pull and init
       uses: actions/checkout@v3
